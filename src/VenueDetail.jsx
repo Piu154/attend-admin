@@ -32,7 +32,45 @@ function parseTables(text) {
   if (numbers.length > 200) return { error: 'Add up to 200 tables at a time.' };
   return { numbers };
 }
+// the venue's Google review link, shown to customers after their bill is served
+function ReviewLink({ venue, call, onSaved }) {
+  const toast = useToast();
+  const [url, setUrl] = useState(venue.googleReviewUrl || '');
+  const [busy, setBusy] = useState(false);
 
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await call(`/admin/venues/${venue.id}`, { method: 'PATCH', body: { googleReviewUrl: url } });
+      toast(url.trim() ? 'Google review link saved' : 'Google review link removed');
+      onSaved();
+    } catch (err) {
+      toast(err.message, 'bad');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="mt-6 rounded-3xl border border-line bg-card p-5">
+      <h2 className="font-extrabold">Google review link</h2>
+      <p className="text-sm text-muted">Customers see a “Rate us on Google” button after their bill is served. Leave it empty to hide the button.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <input
+          type="url"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://g.page/r/your-restaurant/review"
+          className="h-11 min-w-64 flex-1 rounded-xl border border-line bg-bg px-4 text-sm outline-none focus:border-accent"
+        />
+        <button disabled={busy} className={solid}>
+          {busy ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+    </form>
+  );
+}
 // shows a branch's staff login ONCE, right after it is created or reset
 function Credentials({ creds, onClose }) {
   const toast = useToast();
@@ -223,6 +261,7 @@ export default function VenueDetail({ venue, adminKey, onBack, onLocked, reload 
       </div>
 
       {error && <p className="mt-4 rounded-2xl bg-danger-soft p-3 font-bold text-danger">{error}</p>}
+         <ReviewLink venue={venue} call={call} onSaved={reload} />
       {!branches && !error && <p className="mt-8 text-muted">Loading…</p>}
 
       {branches && (
