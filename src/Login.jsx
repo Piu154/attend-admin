@@ -92,12 +92,7 @@ function Login({ onLogin }) {
         <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111C32] p-10 text-white md:flex">
           <div className="relative z-10 flex items-center gap-3">
             <LogOut size={38} />
-            <div>
-              <p className="text-xl font-extrabold tracking-tight">ATTEND</p>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                Platform management
-              </p>
-            </div>
+           
           </div>
 
           <div className="relative z-10 py-12">

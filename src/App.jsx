@@ -16,6 +16,8 @@ import Logo from "./ui/Logo";
 import Overview from "./Overview";
 import Venues from "./Venues";
 import VenueDetail from "./VenueDetail";
+import PartnerRegistrationSuccess from "./pages/PartnerRegistrationSuccess";
+import PartnerRegistration from "./pages/PartnerRegistration";
 
 const NAV = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
@@ -60,12 +62,7 @@ function Login({ onLogin }) {
         <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111C32] p-10 text-white md:flex">
           <div className="relative z-10 flex items-center gap-3">
             <Logo size={38} />
-            <div>
-              <p className="text-xl font-extrabold tracking-tight">ATTEND</p>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                Platform management
-              </p>
-            </div>
+          
           </div>
 
           <div className="relative z-10 py-12">
@@ -207,7 +204,11 @@ function Login({ onLogin }) {
 }
 
 export default function App() {
+
   const [user, setUser] = useState(null);
+  const [partnerPage, setPartnerPage] = useState(
+  window.location.pathname
+);
   const [checking, setChecking] = useState(true);
   const [page, setPage] = useState("overview");
   const [openVenue, setOpenVenue] = useState(null);
@@ -236,7 +237,17 @@ export default function App() {
       else setError(e.message);
     }
   }, [lock]);
+useEffect(() => {
+  const handlePopState = () => {
+    setPartnerPage(window.location.pathname);
+  };
 
+  window.addEventListener("popstate", handlePopState);
+
+  return () => {
+    window.removeEventListener("popstate", handlePopState);
+  };
+}, []);
   useEffect(() => {
     let mounted = true;
 
@@ -291,7 +302,29 @@ export default function App() {
   const visibleNav = NAV.filter((item) => !item.superAdminOnly || isSuperAdmin);
 
   const currentPage = visibleNav.find((item) => item.key === page);
-
+if (
+  partnerPage === "/partner/register" ||
+  partnerPage === "/partner/registration-success"
+) {
+  return (
+    <>
+      {partnerPage === "/partner/register" ? (
+        <PartnerRegistration
+          onSuccess={() => {
+            window.history.pushState(
+              {},
+              "",
+              "/partner/registration-success"
+            );
+            setPartnerPage("/partner/registration-success");
+          }}
+        />
+      ) : (
+        <PartnerRegistrationSuccess />
+      )}
+    </>
+  );
+}
   if (checking) {
     return (
       <main className="grid min-h-screen place-items-center bg-[#F5F7FB]">
@@ -316,6 +349,7 @@ export default function App() {
     onLocked: lock,
     onOpen: setOpenVenue,
   };
+// Partner registration pages
 
   return (
     <div className="min-h-screen bg-[#F5F7FB] lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
