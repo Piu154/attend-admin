@@ -16,6 +16,7 @@ import Logo from "./ui/Logo";
 import Overview from "./Overview";
 import Venues from "./Venues";
 import VenueDetail from "./VenueDetail";
+import ApplicationReview from './ApplicationReview';
 import PartnerRegistrationSuccess from "./pages/PartnerRegistrationSuccess";
 import PartnerRegistration from "./pages/PartnerRegistration";
 
@@ -227,16 +228,21 @@ export default function App() {
     setPage("overview");
   }, []);
 
-  const reload = useCallback(async () => {
-    try {
-      const result = await api("/admin/venues");
-      setData(result);
-      setError("");
-    } catch (e) {
-      if (e.status === 401) lock();
-      else setError(e.message);
+ const reload = useCallback(async () => {
+  try {
+    const fresh = await api("/admin/venues");
+    setData(fresh);
+    setError("");
+    return fresh;
+  } catch (e) {
+    if (e.status === 401) {
+      lock();
+    } else {
+      setError(e.message);
     }
-  }, [lock]);
+    return null;
+  }
+}, [lock]);
 useEffect(() => {
   const handlePopState = () => {
     setPartnerPage(window.location.pathname);
@@ -477,14 +483,24 @@ if (
         </header>
 
         <main className="mx-auto w-full max-w-[1450px] px-5 py-7 sm:px-8 sm:py-9">
-          {openVenue ? (
-            <VenueDetail
-              venue={openVenue}
-              onBack={() => setOpenVenue(null)}
-              onLocked={lock}
-              reload={reload}
-            />
-          ) : page === "overview" ? (
+                   {openVenue ? (
+            openVenue.status === 'pending' || openVenue.status === 'rejected' ? (
+              <ApplicationReview
+  venue={openVenue}
+  onBack={() => setOpenVenue(null)}
+  onLocked={lock}
+  reload={reload}
+  onApproved={setOpenVenue}
+/>
+            ) : (
+              <VenueDetail
+  venue={openVenue}
+  onBack={() => setOpenVenue(null)}
+  onLocked={lock}
+  reload={reload}
+/>
+            )
+          ) : page === 'overview' ?  (
             <Overview {...shared} goVenues={() => go("venues")} />
           ) : page === "venues" ? (
             <Venues {...shared} />
